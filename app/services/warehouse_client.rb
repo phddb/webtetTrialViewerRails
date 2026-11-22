@@ -5,7 +5,7 @@ require "uri"
 class WarehouseClient
   class Error < StandardError; end
 
-  PER_PAGE = 100
+  PER_PAGE = 10000
 
   def initialize(base_url: ENV.fetch("WAREHOUSE_URL", "https://jsontocsvpipeline.onrender.com"))
     @base_url = base_url.delete_suffix("/")
@@ -18,7 +18,7 @@ class WarehouseClient
     loop do
       body, headers = get_json("/item", range.warehouse_query.merge(page: page, per_page: PER_PAGE))
       total_header = Array(headers["x-total-count"]).first
-      total ||= Integer(total_header || body.length)
+      total ||= Integer(total_header)
       ids = Array(body)
 
       ids.each { |id| yield id }
