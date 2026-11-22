@@ -28,8 +28,16 @@ _Avoid_: Sync, import, refresh
 Trials selected by start time when the form has dates, otherwise every Trial. One blank date is an open bound. Each row is `uuid`, `start_time`, `score`, `cookie`, `audio_file_hash`, ordered by start time then uuid, with missing start times last, and omits the cookie trial body.
 _Avoid_: Dump, backup
 
+**Summarize**:
+Counts over Trials selected by start time with the same date rules as Export. Unique users are distinct non-empty Cookies. Average trials per user is the count of those Trials divided by unique users; when there are no users, that average is null. Trials with no Cookie are omitted.
+_Avoid_: Stats, report
+
+**User**:
+A distinct Cookie among the selected Trials.
+_Avoid_: Listener, student, account
+
 **Cookie**:
-The anonymous browser identifier on a cookie trial.
+The anonymous browser identifier on a cookie trial. Summarize treats each distinct Cookie as one user.
 _Avoid_: HTTP cookie, session
 
 **Score**:

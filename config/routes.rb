@@ -7,6 +7,7 @@ Rails.application.routes.draw do
 
   resource :synchronization, only: :create
   resource :export, only: :show
+  resource :summary, only: :show
 
   root "home#index"
 end

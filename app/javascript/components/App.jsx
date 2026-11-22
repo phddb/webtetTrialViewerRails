@@ -5,12 +5,18 @@ function csrfToken() {
   return meta ? meta.content : ""
 }
 
+function formatAverage(value) {
+  if (value == null) return "n/a"
+  return Number(value).toFixed(2)
+}
+
 export default function App() {
   const [startDate, setStartDate] = useState("")
   const [endDate, setEndDate] = useState("")
   const [message, setMessage] = useState("")
   const [error, setError] = useState("")
   const [syncing, setSyncing] = useState(false)
+  const [summarizing, setSummarizing] = useState(false)
 
   async function synchronize(event) {
     event.preventDefault()
@@ -59,6 +65,37 @@ export default function App() {
     window.location.href = query ? `/export?${query}` : "/export"
   }
 
+  async function summarize(event) {
+    event.preventDefault()
+    setSummarizing(true)
+    setError("")
+    setMessage("")
+
+    try {
+      const params = new URLSearchParams()
+      if (startDate) params.set("start_date", startDate)
+      if (endDate) params.set("end_date", endDate)
+      const query = params.toString()
+
+      const response = await fetch(query ? `/summary?${query}` : "/summary", {
+        headers: { Accept: "application/json" }
+      })
+
+      const data = await response.json()
+      if (!response.ok) {
+        throw new Error(data.error || "Summarize failed")
+      }
+
+      setMessage(
+        `Unique users: ${data.unique_users}. Average trials per user: ${formatAverage(data.average_trials_per_user)}.`
+      )
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setSummarizing(false)
+    }
+  }
+
   return (
     <main className="page">
       <h1>Webtet Trial Viewer</h1>
@@ -86,11 +123,14 @@ export default function App() {
         </label>
 
         <div className="actions">
-          <button type="submit" disabled={syncing}>
+          <button type="submit" disabled={syncing || summarizing}>
             {syncing ? "Synchronizing…" : "Synchronize"}
           </button>
-          <button type="button" onClick={exportCsv}>
+          <button type="button" onClick={exportCsv} disabled={syncing || summarizing}>
             Export
+          </button>
+          <button type="button" onClick={summarize} disabled={syncing || summarizing}>
+            {summarizing ? "Summarizing…" : "Summarize"}
           </button>
         </div>
       </form>
